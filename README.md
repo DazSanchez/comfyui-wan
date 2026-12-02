@@ -46,16 +46,25 @@ FYI: this template is built for CUDA 13.0 and above.
 
 ## Environment variables
 
-| Variable | Default | What it does |
+| Variable | Shipped value | What it does |
 |---|---|---|
 | `download_wan22` | true | Wan 2.2 image to video: the workflow and its models (65.5 GB) |
-| `civitai_token` | empty | Your CivitAI API token |
-| `CIVITAI_LORAS` | empty | Comma-separated CivitAI version IDs. They go to `models/loras`. |
-| `CIVITAI_CHECKPOINTS` | empty | Comma-separated CivitAI version IDs. They go to `models/checkpoints`. |
-| `HF_TOKEN` | empty | Optional. Raises your Hugging Face rate limit, which makes a first boot less likely to stall. |
+| `civitai_token` | `REPLACE_WITH_YOUR_CIVITAI_TOKEN` | Your CivitAI API token. Needed for gated or private models; public models download without it. |
+| `CIVITAI_LORAS` | `replace_with_ids` | Comma-separated CivitAI version IDs. They go to `models/loras`. |
+| `CIVITAI_CHECKPOINTS` | `replace_with_ids` | Comma-separated CivitAI version IDs. They go to `models/checkpoints`. |
+| `HF_TOKEN` | `hf_REPLACE_WITH_YOUR_HF_TOKEN` | Optional. Raises your Hugging Face rate limit, which makes a first boot less likely to stall. |
+
+The two `replace_with_ids` values are the runtime's own "not set" sentinel: the pod ignores
+them, so the template ships inert and no CivitAI download is attempted until you replace them
+with real version IDs. The two token placeholders are ignored by Hugging Face and CivitAI for
+public files, so they are safe to leave in place.
 
 The upstream template also had `download_wan21`, `download_wan_animate` and `DOWNLOAD_SCAIL2`
 (note the uppercase). This build ships Wan 2.2 I2V only, so they are gone.
+
+`CIVITAI_CHECKPOINTS` is accepted but has no consumer in this build: the Wan 2.2 I2V workflow
+loads its weights with `UNETLoader` from `models/diffusion_models` and contains no checkpoint
+loader at all. Use `CIVITAI_LORAS` for custom LoRAs.
 
 ## Once it is up
 
