@@ -1444,9 +1444,9 @@
         "Node name for S&R": "WanImageToVideo"
       },
       "widgets_values": [
-        832,
-        480,
-        81,
+        1280,
+        720,
+        121,
         1
       ]
     },
