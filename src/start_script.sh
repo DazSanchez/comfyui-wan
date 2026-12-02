@@ -2,7 +2,7 @@
 # Image entrypoint (baked into the image; changing it needs a vN tag).
 # Dual sync, then hand off to the shared runtime:
 #
-#   1. sync the template repo   /comfyui-wan       -> origin/master
+#   1. sync the template repo   /comfyui-wan       -> origin/hsanchez/wan22-i2v
 #   2. read runtime_ref from    /comfyui-wan/pins.json
 #   3. sync the shared runtime  /comfyui-runtime   -> that pinned ref
 #   4. exec bash /comfyui-runtime/src/start.sh /comfyui-wan
@@ -20,8 +20,8 @@
 # shared start.sh; it is not duplicated here.
 
 TEMPLATE_DIR=/comfyui-wan
-TEMPLATE_URL=https://github.com/Hearmeman24/comfyui-wan.git
-TEMPLATE_BRANCH=master    # wan's default branch is master, not main
+TEMPLATE_URL=https://github.com/DazSanchez/comfyui-wan.git
+TEMPLATE_BRANCH=hsanchez/wan22-i2v    # personal fork branch: Wan 2.2 I2V only
 RUNTIME_DIR=/comfyui-runtime
 RUNTIME_URL=https://github.com/Hearmeman24/comfyui-runtime.git
 

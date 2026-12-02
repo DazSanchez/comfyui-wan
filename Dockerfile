@@ -28,14 +28,27 @@ FROM ${BASE_IMAGE}
 # mikey_nodes, Florence2, LatentSyncWrapper, TeaCache, Detail-Daemon,
 # cg-image-picker.
 #
-# EVERY pack is baked here as of 2026-08-14. template.json's
-# custom_nodes.repos is now empty and the runtime's clone loop is a no-op for
-# wan, so a boot performs no network fetch for nodes at all. The three that
-# used to be boot-cloned (WanAnimatePreprocess, WanMoEScheduler,
-# Openrouter_node) are in the loop below and no longer move independently.
-# The tradeoff that buys: no upstream fix reaches a pod without
-# a rebuild and a new vN tag, and in exchange a boot cannot lose a node pack
-# to GitHub being unreachable.
+# PERSONAL BUILD (hsanchez/wan22-i2v branch, 2026-12-02): the node set is
+# culled again, down to the four packs the single shipped workflow
+# (workflows/Wan 2.2/Video Generation/Wan2.2_I2V.json) resolves nodes from:
+#
+#   ComfyUI-KJNodes            PathchSageAttentionKJ
+#   rgthree-comfy              Power Lora Loader (rgthree), GetNode, SetNode
+#   ComfyUI-VideoHelperSuite   VHS_VideoCombine
+#   ComfyUI-Frame-Interpolation  FrameInterpolate, FrameInterpolationModelLoader
+#
+# Everything else the Wan 2.2 folder needed is core ComfyUI, which the base
+# image already owns (UNETLoader, KSamplerAdvanced, ModelSamplingSD3,
+# LoraLoaderModelOnly, VAELoader/VAEDecode, CLIPLoader, CLIPTextEncode,
+# ConditioningZeroOut, ModelPassThrough, WanImageToVideo, LoadImage). The 20
+# dropped packs belonged to the Wan 2.1 / Wan Animate / SCAIL-2 workflows this
+# branch never installs.
+#
+# EVERY pack is baked here. template.json's custom_nodes.repos is empty and
+# the runtime's clone loop is a no-op for wan, so a boot performs no network
+# fetch for nodes at all. The tradeoff that buys: no upstream fix reaches a
+# pod without a rebuild and a new vN tag, and in exchange a boot cannot lose a
+# node pack to GitHub being unreachable.
 #
 # Nothing is pinned. KJNodes used to be held at 204f6d5 (2026-01-05) by the
 # runtime clone loop; the pin was removed on 2026-08-14, so the image takes
@@ -46,7 +59,7 @@ FROM ${BASE_IMAGE}
 # (.circleci/config.yml:10,136), so an unchanged RUN line serves its cached
 # layer forever and a rebuild would silently reship the KJNodes commit the
 # FIRST build happened to resolve. The ADD re-reads the GitHub API every
-# build, so the layer invalidates whenever kijai's main moves. All 24 clones
+# build, so the layer invalidates whenever kijai's main moves. All 4 clones
 # live in the one RUN below, so that invalidation
 # re-resolves every pack, not only KJNodes. That is the intended shape here:
 # with the boot-time clone loop gone, a rebuild is now the only way any pack
@@ -56,28 +69,8 @@ ADD https://api.github.com/repos/kijai/ComfyUI-KJNodes/git/refs/heads/main /pack
 RUN for repo in \
     https://github.com/kijai/ComfyUI-KJNodes.git \
     https://github.com/rgthree/rgthree-comfy.git \
-    https://github.com/JPS-GER/ComfyUI_JPS-Nodes.git \
     https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git \
-    https://github.com/ltdrdata/ComfyUI-Impact-Pack.git \
-    https://github.com/Fannovel16/comfyui_controlnet_aux.git \
-    https://github.com/yolain/ComfyUI-Easy-Use.git \
-    https://github.com/WASasquatch/was-node-suite-comfyui.git \
-    https://github.com/theUpsider/ComfyUI-Logic.git \
-    https://github.com/cubiq/ComfyUI_essentials.git \
-    https://github.com/chflame163/ComfyUI_LayerStyle.git \
-    https://github.com/chrisgoringe/cg-use-everywhere.git \
-    https://github.com/kijai/ComfyUI-segment-anything-2.git \
-    https://github.com/ClownsharkBatwing/RES4LYF \
-    https://github.com/Fannovel16/ComfyUI-Frame-Interpolation.git \
-    https://github.com/kijai/ComfyUI-WanVideoWrapper.git \
-    https://github.com/chflame163/ComfyUI_LayerStyle_Advance.git \
-    https://github.com/BadCafeCode/masquerade-nodes-comfyui.git \
-    https://github.com/1038lab/ComfyUI-RMBG.git \
-    https://github.com/M1kep/ComfyLiterals.git \
-    https://github.com/city96/ComfyUI-GGUF.git \
-    https://github.com/kijai/ComfyUI-WanAnimatePreprocess.git \
-    https://github.com/cmeka/ComfyUI-WanMoEScheduler.git \
-    https://github.com/gabe-init/ComfyUI-Openrouter_node.git; \
+    https://github.com/Fannovel16/ComfyUI-Frame-Interpolation.git; \
     do \
         cd /ComfyUI/custom_nodes; \
         repo_dir=$(basename "$repo" .git); \
