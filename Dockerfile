@@ -83,6 +83,25 @@ RUN for repo in \
         fi; \
     done
 
+# CuPy for the Frame-Interpolation pack. Its config.yaml pins
+# ops_backend: "cupy", so the pack's __init__ imports vfi_models.ops ->
+# cupy_ops -> "import cupy" AT IMPORT TIME. Without cupy the WHOLE pack
+# fails to load, and the shipped Wan 2.2 I2V workflow's FrameInterpolate and
+# FrameInterpolationModelLoader nodes go red.
+#
+# The pack's own install.py cannot supply it on a cu130 base: cupy-wheel's
+# CUDA autodetection only knows up to CUDA 12, so it aborts with
+# "AutoDetectionFailed: Unable to detect NVIDIA CUDA or AMD ROCm
+# installation" and installs nothing. cupy-cuda13x is the CUDA 13 line, so
+# install it explicitly.
+#
+# This sits BEFORE the onnxruntime-gpu reassert on purpose. The base's
+# invariant is that no pip install runs after that reassert (a later
+# requirements file can pull plain onnxruntime and shadow the GPU build).
+# cupy-cuda13x does not depend on onnxruntime, so it cannot break that.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install cupy-cuda13x
+
 # Force GPU onnxruntime. A node requirements file can pull in plain
 # `onnxruntime` (CPU), which shadows the GPU install because both provide the
 # same `onnxruntime` module and last install wins. This reassert therefore
