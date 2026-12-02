@@ -1,16 +1,36 @@
-# Wan 2.1 and 2.2 video generation, ComfyUI on RunPod
+# Wan 2.2 I2V video generation, ComfyUI on RunPod (personal build)
 
 Created by HearmemanAI. Something not working, or a question about a workflow? Ask in
 help-and-support on [my Discord](https://discord.gg/ZVWVhT43GW). That is the only place I do
 support, and it is also where new releases are announced.
 
+## Personal build
+
+This fork (`DazSanchez/comfyui-wan`, branch `hsanchez/wan22-i2v`) is cut down to one job:
+**Wan 2.2 image to video**. The Runpod template "Wan 2.2 I2V (personal)" already ships with
+`download_wan22=true`, so there is nothing to set before you deploy.
+
+What changed against the upstream template:
+
+- **One workflow** is installed: `Wan 2.2/Video Generation/Wan2.2_I2V.json`. The Wan 2.1, Wan
+  Animate, SCAIL-2 and Wan 2.2 text-to-video workflows are not copied to the pod, and their
+  flags are gone.
+- **65.5 GB of models** download on the first boot (7 files) instead of 126.9 GB (19 files).
+- **Four node packs** are baked into the image instead of 24: ComfyUI-KJNodes, rgthree-comfy,
+  ComfyUI-VideoHelperSuite and ComfyUI-Frame-Interpolation. The rest of the Wan 2.2 I2V graph
+  is core ComfyUI.
+- `cupy-cuda13x` is installed explicitly. The Frame-Interpolation pack pins `ops_backend:
+  "cupy"` and imports it at load time, and its own installer cannot detect CUDA 13.
+
+If you import any other Wan workflow by hand, its nodes will be red: the four baked packs cover
+the Wan 2.2 I2V graph only.
+
 ## Before you deploy
 
 Set all of this on the template before you click Deploy, not after.
 
-Click Edit Template and open the environment variables tab. Set at least one download flag to
-true. They are all off by default. A pod with no flag set boots a working but empty ComfyUI, so the
-workflows open with blank loader dropdowns and look broken. The full list is in the next section.
+Click Edit Template and open the environment variables tab. `download_wan22` is already true in
+the personal template. The rest is optional.
 
 If you want your own CivitAI LoRAs or checkpoints on the pod, set `civitai_token` and the ID
 variables below. The steps are
@@ -28,18 +48,14 @@ FYI: this template is built for CUDA 13.0 and above.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `download_wan21` | false | Wan 2.1 text to video and image to video, with their workflows and models |
-| `download_wan22` | false | Wan 2.2 text to video, image to video, still images and SVI video extension |
-| `download_wan_animate` | false | Wan Animate: motion and expression transfer onto a character |
-| `DOWNLOAD_SCAIL2` | false | SCAIL-2 workflow and models. Note the uppercase. |
+| `download_wan22` | true | Wan 2.2 image to video: the workflow and its models (65.5 GB) |
 | `civitai_token` | empty | Your CivitAI API token |
 | `CIVITAI_LORAS` | empty | Comma-separated CivitAI version IDs. They go to `models/loras`. |
 | `CIVITAI_CHECKPOINTS` | empty | Comma-separated CivitAI version IDs. They go to `models/checkpoints`. |
 | `HF_TOKEN` | empty | Optional. Raises your Hugging Face rate limit, which makes a first boot less likely to stall. |
 
-Turn on as many download flags as you want. A model that two of them share is only downloaded once.
-Only the workflows belonging to the flags you enabled are installed, so the menu shows you what your
-models can actually run.
+The upstream template also had `download_wan21`, `download_wan_animate` and `DOWNLOAD_SCAIL2`
+(note the uppercase). This build ships Wan 2.2 I2V only, so they are gone.
 
 ## Once it is up
 
