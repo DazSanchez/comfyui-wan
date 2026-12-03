@@ -140,5 +140,35 @@
   "wan2.2_t2v_A14b_low_noise_lora_rank64_lightx2v_4step_1217.safetensors": {
     "url": "https://huggingface.co/lightx2v/Wan2.2-Distill-Loras/resolve/main/wan2.2_t2v_A14b_low_noise_lora_rank64_lightx2v_4step_1217.safetensors",
     "subdir": "loras"
+  },
+  "wan22EnhancedNSFWCameraPrompt_nsfwFASTMOVEV2Q8H.gguf": {
+    "url": "https://huggingface.co/Cassanovason69/Wan22nsfwenhanced/resolve/main/wan22EnhancedNSFWCameraPrompt_nsfwFASTMOVEV2Q8H.gguf",
+    "subdir": "diffusion_models",
+    "upstream_url": "https://civitai.com/api/download/models/2540892"
+  },
+  "wan22EnhancedNSFWCameraPrompt_nsfwFASTMOVEV2Q8L.gguf": {
+    "url": "https://huggingface.co/Cassanovason69/Wan22nsfwenhanced/resolve/main/wan22EnhancedNSFWCameraPrompt_nsfwFASTMOVEV2Q8L.gguf",
+    "subdir": "diffusion_models",
+    "upstream_url": "https://civitai.com/api/download/models/2540896"
+  },
+  "nsfw_wan_umt5-xxl_fp8_scaled.safetensors": {
+    "url": "https://huggingface.co/NSFW-API/NSFW-Wan-UMT5-XXL/resolve/main/nsfw_wan_umt5-xxl_fp8_scaled.safetensors",
+    "subdir": "text_encoders"
+  },
+  "SS0_I2V_SKINBEND_High.safetensors": {
+    "url": "https://huggingface.co/Captainsolo33/Skinbend/resolve/main/SS0_I2V_SKINBEND_High.safetensors",
+    "subdir": "loras"
+  },
+  "SS0_I2V_SKINBEND_Low.safetensors": {
+    "url": "https://huggingface.co/Captainsolo33/Skinbend/resolve/main/SS0_I2V_SKINBEND_Low.safetensors",
+    "subdir": "loras"
+  },
+  "breasts-wan-e7.safetensors": {
+    "url": "https://huggingface.co/Amberamberamber/breasts-wan-e7/resolve/main/breasts-wan-e7.safetensors",
+    "subdir": "loras"
+  },
+  "4x_NMKD-Siax_200k.pth": {
+    "url": "https://huggingface.co/gemasai/4x_NMKD-Siax_200k/resolve/main/4x_NMKD-Siax_200k.pth",
+    "subdir": "upscale_models"
   }
 }

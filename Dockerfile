@@ -20,6 +20,20 @@
 ARG BASE_IMAGE=hearmeman/comfyui-base:cu130-comfy0.42.1-63be2f9b-torch2.11.0
 FROM ${BASE_IMAGE}
 
+# PyOpenGL, a ComfyUI_Fill-Nodes requirement, loads libOpenGL.so.0 when the
+# pack imports. The base image ships libgl1 and libglx-mesa0 but not
+# libopengl0, so every boot printed "Failed to load library
+# ('libOpenGL.so.0')". Fill-Nodes swallows that and keeps working, but the
+# pack's OpenGL-backed nodes would not. libopengl0 is the missing runtime
+# library, and it is the only one: freeglut3 does not exist in this base's
+# Ubuntu 24.04 repos (only the freeglut3-dev transitional package, whose own
+# install script Fill-Nodes ships is written for older Ubuntu and names
+# libgl1-mesa-glx, a package noble dropped).
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    apt-get update && \
+    apt-get install -y --no-install-recommends libopengl0 && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
 # The wan node set, culled 2026-08-13 to the packs the shipped workflows
 # actually resolve nodes from, plus the Tier 1 packs kept on every template
 # (rgthree-comfy for its UI layer). Removed from the old 30-pack loop, each
@@ -29,13 +43,24 @@ FROM ${BASE_IMAGE}
 # cg-image-picker.
 #
 # PERSONAL BUILD (hsanchez/wan22-i2v branch, 2026-12-02): the node set is
-# culled again, down to the four packs the single shipped workflow
-# (workflows/Wan 2.2/Video Generation/Wan2.2_I2V.json) resolves nodes from:
+# culled again, down to the packs the shipped workflows
+# (workflows/Wan 2.2/Video Generation/E.json and the stock
+# Wan2.2_I2V.json it replaced) resolve nodes from:
 #
 #   ComfyUI-KJNodes            PathchSageAttentionKJ
 #   rgthree-comfy              Power Lora Loader (rgthree), GetNode, SetNode
 #   ComfyUI-VideoHelperSuite   VHS_VideoCombine
 #   ComfyUI-Frame-Interpolation  FrameInterpolate, FrameInterpolationModelLoader
+#   ComfyUI-GGUF               UnetLoaderGGUF
+#   ComfyUI-PainterLongVideo   PainterLongVideo
+#   ComfyUI-PainterI2Vadvanced  PainterI2VAdvanced
+#   ComfyUI_Fill-Nodes         FL_RIFE
+#   comfyui-find-perfect-resolution  FindPerfectResolution
+#
+# The last five were added for E.json, the NSFW Wan 2.2 GGUF workflow this
+# template now ships. Without them E.json loads with red nodes: the GGUF
+# unet loader, the two painter nodes, the RIFE interpolator and the
+# perfect-resolution helper have no pack behind them.
 #
 # Everything else the Wan 2.2 folder needed is core ComfyUI, which the base
 # image already owns (UNETLoader, KSamplerAdvanced, ModelSamplingSD3,
@@ -59,18 +84,34 @@ FROM ${BASE_IMAGE}
 # (.circleci/config.yml:10,136), so an unchanged RUN line serves its cached
 # layer forever and a rebuild would silently reship the KJNodes commit the
 # FIRST build happened to resolve. The ADD re-reads the GitHub API every
-# build, so the layer invalidates whenever kijai's main moves. All 4 clones
+# build, so the layer invalidates whenever kijai's main moves. All clones
 # live in the one RUN below, so that invalidation
 # re-resolves every pack, not only KJNodes. That is the intended shape here:
 # with the boot-time clone loop gone, a rebuild is now the only way any pack
 # moves at all.
+#
+# The ADD list is one line per pack, for the same reason: any single pack
+# moving on its main branch has to invalidate the layer that clones it.
 # PIP_CONSTRAINT (base-owned) applies to every requirements install below.
 ADD https://api.github.com/repos/kijai/ComfyUI-KJNodes/git/refs/heads/main /pack-refs/ComfyUI-KJNodes.json
+ADD https://api.github.com/repos/rgthree/rgthree-comfy/git/refs/heads/main /pack-refs/rgthree-comfy.json
+ADD https://api.github.com/repos/Kosinkadink/ComfyUI-VideoHelperSuite/git/refs/heads/main /pack-refs/ComfyUI-VideoHelperSuite.json
+ADD https://api.github.com/repos/Fannovel16/ComfyUI-Frame-Interpolation/git/refs/heads/main /pack-refs/ComfyUI-Frame-Interpolation.json
+ADD https://api.github.com/repos/city96/ComfyUI-GGUF/git/refs/heads/main /pack-refs/ComfyUI-GGUF.json
+ADD https://api.github.com/repos/princepainter/ComfyUI-PainterLongVideo/git/refs/heads/main /pack-refs/ComfyUI-PainterLongVideo.json
+ADD https://api.github.com/repos/princepainter/ComfyUI-PainterI2Vadvanced/git/refs/heads/main /pack-refs/ComfyUI-PainterI2Vadvanced.json
+ADD https://api.github.com/repos/filliptm/ComfyUI_Fill-Nodes/git/refs/heads/main /pack-refs/ComfyUI_Fill-Nodes.json
+ADD https://api.github.com/repos/ashtar1984/comfyui-find-perfect-resolution/git/refs/heads/main /pack-refs/comfyui-find-perfect-resolution.json
 RUN for repo in \
     https://github.com/kijai/ComfyUI-KJNodes.git \
     https://github.com/rgthree/rgthree-comfy.git \
     https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git \
-    https://github.com/Fannovel16/ComfyUI-Frame-Interpolation.git; \
+    https://github.com/Fannovel16/ComfyUI-Frame-Interpolation.git \
+    https://github.com/city96/ComfyUI-GGUF.git \
+    https://github.com/princepainter/ComfyUI-PainterLongVideo.git \
+    https://github.com/princepainter/ComfyUI-PainterI2Vadvanced.git \
+    https://github.com/filliptm/ComfyUI_Fill-Nodes.git \
+    https://github.com/ashtar1984/comfyui-find-perfect-resolution.git; \
     do \
         cd /ComfyUI/custom_nodes; \
         repo_dir=$(basename "$repo" .git); \

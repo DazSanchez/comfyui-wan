@@ -5,7 +5,7 @@
   "flags": {
     "download_wan22": {
       "workflows": [
-        "Wan 2.2/Video Generation/Wan2.2_I2V.json"
+        "Wan 2.2/Video Generation/E.json"
       ]
     }
   },
